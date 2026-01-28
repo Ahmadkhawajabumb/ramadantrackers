@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramadan Worship Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --primary-light: #4CAF50;
+            --secondary-color: #FF9800;
+            --background-color: #F9F9F9;
+            --card-color: #FFFFFF;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #E0E0E0;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .date-display {
+            background-color: var(--card-color);
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .progress-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .progress-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+        
+        .percentage {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #E8F5E9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-light);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background-color: #F5F5F5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        .tracker-section {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .prayer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #F5F5F5;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .prayer-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .prayer-name {
+            font-weight: 600;
+        }
+        
+        .prayer-time {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 3px;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .quran-section, .fasting-section, .dhikr-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .input-field {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .btn-secondary {
+            background-color: #757575;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #616161;
+        }
+        
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .toggle-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .dhikr-counter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .counter-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .counter-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .counter-btn:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .reset-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .reset-btn {
+            padding: 12px 30px;
+            background-color: #F44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .reset-btn:hover {
+            background-color: #D32F2F;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .prayer-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .date-display {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .progress-section, .tracker-section {
+                padding: 20px;
+            }
+            
+            .prayer-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-moon"></i> Ramadan Worship Tracker</h1>
+        <p class="subtitle">Track your daily prayers, Quran reading, fasting, and dhikr</p>
+    </header>
+    
+    <div class="date-display">
+        <span id="current-date">Loading date...</span>
+        <span id="ramadan-day">Day 1 of Ramadan</span>
+    </div>
+    
+    <main>
+        <section class="progress-section">
+            <div class="progress-header">
+                <h2 class="progress-title">Today's Progress</h2>
+                <div class="percentage" id="percentage">0%</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="prayers-count">0/5</div>
+                    <div class="stat-label">Prayers Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="quran-pages">0</div>
+                    <div class="stat-label">Quran Pages</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="dhikr-count">0</div>
+                    <div class="stat-label">Dhikr Count</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="fasting-status">No</div>
+                    <div class="stat-label">Fasting Today</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="tracker-section">
+            <h2 class="section-title">Daily Checklist</h2>
+            
+            <div class="prayers-section">
+                <h3 class="section-title">Prayers</h3>
+                <div class="prayer-grid" id="prayers-container">
+                    <!-- Prayers will be generated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="quran-section">
+                <h3 class="section-title">Quran Reading</h3>
+                <p>How many pages did you read today?</p>
+                <div class="input-group">
+                    <input type="number" min="0" max="30" class="input-field" id="quran-input" placeholder="Enter number of pages (e.g., 5)">
+                    <button class="btn" id="quran-btn">Update</button>
+                </div>
+            </div>
+            
+            <div class="fasting-section">
+                <h3 class="section-title">Fasting</h3>
+                <p>Did you fast today?</p>
+                <div class="toggle-group">
+                    <div class="toggle-btn" id="fast-yes">Yes</div>
+                    <div class="toggle-btn" id="fast-no">No</div>
+                </div>
+            </div>
+            
+            <div class="dhikr-section">
+                <h3 class="section-title">Dhikr Counter</h3>
+                <p>Count your dhikr, tasbih, or supplications</p>
+                <div class="dhikr-counter">
+                    <button class="counter-btn" id="dhikr-minus">-</button>
+                    <div class="counter-value" id="dhikr-value">0</div>
+                    <button class="counter-btn" id="dhikr-plus">+</button>
+                    <button class="btn" id="dhikr-reset">Reset</button>
+                </div>
+            </div>
+        </section>
+        
+        <div class="reset-section">
+            <button class="reset-btn" id="reset-day">Reset Day</button>
+            <p style="margin-top: 10px; color: var(--text-light); font-size: 0.9rem;">
+                Resets all data for today only. Data is automatically saved.
+            </p>
+        </div>
+    </main>
+    
+    <footer>
+        <p>Ramadan Worship Tracker &copy; <span id="current-year">2023</span> | Data is saved in your browser</p>
+    </footer>
+    
+    <div class="notification" id="notification">
+        <span id="notification-text">Progress updated!</span>
+    </div>
+
+    <script>
+        // App state
+        const state = {
+            prayers: [
+                { name: 'Fajr', completed: false, time: 'Before sunrise' },
+                { name: 'Dhuhr', completed: false, time: 'After midday' },
+                { name: 'Asr', completed: false, time: 'Late afternoon' },
+                { name: 'Maghrib', completed: false, time: 'After sunset' },
+                { name: 'Isha', completed: false, time: 'Night' }
+            ],
+            quranPages: 0,
+            fasting: false,
+            dhikrCount: 0,
+            lastUpdated: null
+        };
+        
+        // DOM elements
+        const prayersContainer = document.getElementById('prayers-container');
+        const quranInput = document.getElementById('quran-input');
+        const quranBtn = document.getElementById('quran-btn');
+        const fastYesBtn = document.getElementById('fast-yes');
+        const fastNoBtn = document.getElementById('fast-no');
+        const dhikrPlusBtn = document.getElementById('dhikr-plus');
+        const dhikrMinusBtn = document.getElementById('dhikr-minus');
+        const dhikrResetBtn = document.getElementById('dhikr-reset');
+        const dhikrValue = document.getElementById('dhikr-value');
+        const resetDayBtn = document.getElementById('reset-day');
+        const percentageEl = document.getElementById('percentage');
+        const progressFill = document.getElementById('progress-fill');
+        const prayersCountEl = document.getElementById('prayers-count');
+        const quranPagesEl = document.getElementById('quran-pages');
+        const dhikrCountEl = document.getElementById('dhikr-count');
+        const fastingStatusEl = document.getElementById('fasting-status');
+        const currentDateEl = document.getElementById('current-date');
+        const ramadanDayEl = document.getElementById('ramadan-day');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+        
+        // Today's date string for localStorage key
+        const today = new Date().toDateString();
+        
+        // Initialize the app
+        function init() {
+            // Load saved data from localStorage
+            loadData();
+            
+            // Set current date display
+            displayCurrentDate();
+            
+            // Render prayers
+            renderPrayers();
+            
+            // Update UI with current state
+            updateUI();
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+        
+        // Display current date
+        function displayCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateEl.textContent = now.toLocaleDateString('en-US', options);
+            
+            // Simulate Ramadan day (for demo purposes)
+            // In a real app, this would calculate based on actual Ramadan dates
+            const day = now.getDate() % 30 + 1;
+            ramadanDayEl.textContent = `Day ${day} of Ramadan`;
+            
+            // Set current year in footer
+            document.getElementById('current-year').textContent = now.getFullYear();
+        }
+        
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem(`ramadan-tracker-${today}`);
+            
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+                
+                // Only load data if it's from today
+                if (parsedData.lastUpdated === today) {
+                    state.prayers = parsedData.prayers || state.prayers;
+                    state.quranPages = parsedData.quranPages || 0;
+                    state.fasting = parsedData.fasting || false;
+                    state.dhikrCount = parsedData.dhikrCount || 0;
+                    state.lastUpdated = today;
+                }
+            }
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            state.lastUpdated = today;
+            localStorage.setItem(`ramadan-tracker-${today}`, JSON.stringify(state));
+        }
+        
+        // Render prayers checklist
+        function renderPrayers() {
+            prayersContainer.innerHTML = '';
+            
+            state.prayers.forEach((prayer, index) => {
+                const prayerElement = document.createElement('div');
+                prayerElement.className = 'prayer-item';
+                
+                prayerElement.innerHTML = `
+                    <div>
+                        <div class="prayer-name">${prayer.name}</div>
+                        <div class="prayer-time">${prayer.time}</div>
+                    </div>
+                    <input type="checkbox" class="checkbox" ${prayer.completed ? 'checked' : ''} data-index="${index}">
+                `;
+                
+                prayersContainer.appendChild(prayerElement);
+            });
+            
+            // Add event listeners to checkboxes
+            document.querySelectorAll('.prayer-item .checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    state.prayers[index].completed = this.checked;
+                    saveData();
+                    updateUI();
+                    showNotification('Prayer updated!');
+                });
+            });
+        }
+        
+        // Update all UI elements based on state
+        function updateUI() {
+            // Calculate completed prayers
+            const completedPrayers = state.prayers.filter(p => p.completed).length;
+            const totalPrayers = state.prayers.length;
+            
+            // Calculate percentage (prayers: 70%, quran: 15%, fasting: 10%, dhikr: 5%)
+            let percentage = 0;
+            
+            // Prayers contribute 70% to total (14% each)
+            percentage += (completedPrayers / totalPrayers) * 70;
+            
+            // Quran pages contribute 15% (max 20 pages = 100%)
+            percentage += Math.min(state.quranPages / 20 * 15, 15);
+            
+            // Fasting contributes 10%
+            if (state.fasting) percentage += 10;
+            
+            // Dhikr contributes 5% (max 100 dhikr = 100%)
+            percentage += Math.min(state.dhikrCount / 100 * 5, 5);
+            
+            // Round to nearest integer
+            percentage = Math.round(percentage);
+            
+            // Update progress bar and percentage
+            percentageEl.textContent = `${percentage}%`;
+            progressFill.style.width = `${percentage}%`;
+            
+            // Update stats
+            prayersCountEl.textContent = `${completedPrayers}/${totalPrayers}`;
+            quranPagesEl.textContent = state.quranPages;
+            dhikrCountEl.textContent = state.dhikrCount;
+            fastingStatusEl.textContent = state.fasting ? 'Yes' : 'No';
+            dhikrValue.textContent = state.dhikrCount;
+            
+            // Update fasting buttons
+            fastYesBtn.classList.toggle('active', state.fasting);
+            fastNoBtn.classList.toggle('active', !state.fasting);
+            
+            // Update quran input value
+            quranInput.value = state.quranPages || '';
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Quran pages update
+            quranBtn.addEventListener('click', () => {
+                const pages = parseInt(quranInput.value) || 0;
+                if (pages >= 0 && pages <= 30) {
+                    state.quranPages = pages;
+                    saveData();
+                    updateUI();
+                    showNotification('Quran reading updated!');
+                } else {
+                    showNotification('Please enter a valid number (0-30)', true);
+                }
+            });
+            
+            quranInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    quranBtn.click();
+                }
+            });
+            
+            // Fasting toggle
+            fastYesBtn.addEventListener('click', () => {
+                state.fasting = true;
+                saveData();
+                updateUI();
+                showNotification('Fasting status updated!');
+            });
+            
+            fastNoBtn.addEventListener('click', () => {
+                state.fasting = false;
+                saveData();
+                updateUI();
+                showNotification('Fasting status updated!');
+            });
+            
+            // Dhikr counter
+            dhikrPlusBtn.addEventListener('click', () => {
+                state.dhikrCount++;
+                saveData();
+                updateUI();
+            });
+            
+            dhikrMinusBtn.addEventListener('click', () => {
+                if (state.dhikrCount > 0) {
+                    state.dhikrCount--;
+                    saveData();
+                    updateUI();
+                }
+            });
+            
+            dhikrResetBtn.addEventListener('click', () => {
+                state.dhikrCount = 0;
+                saveData();
+                updateUI();
+                showNotification('Dhikr counter reset!');
+            });
+            
+            // Reset day button
+            resetDayBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to reset all data for today?')) {
+                    resetDay();
+                    showNotification('Day reset successfully!');
+                }
+            });
+        }
+        
+        // Reset all data for today
+        function resetDay() {
+            state.prayers.forEach(prayer => {
+                prayer.completed = false;
+            });
+            state.quranPages = 0;
+            state.fasting = false;
+            state.dhikrCount = 0;
+            
+            saveData();
+            updateUI();
+            renderPrayers();
+        }
+        
+        // Show notification
+        function showNotification(message, isError = false) {
+            notificationText.textContent = message;
+            
+            if (isError) {
+                notification.style.backgroundColor = '#F44336';
+            } else {
+                notification.style.backgroundColor = '#2E7D32';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
